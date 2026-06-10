@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "TextFix",
+  "version": "1.0.0",
+  "description": "Automatically corrects sentence capitalization and spacing when you paste text.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TextFix"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

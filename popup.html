@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextFix</title>
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────── */
+    :root {
+      --bg-base:    #0f1117;
+      --bg-panel:   #1a1d27;
+      --bg-input:   #12141c;
+      --border:     #2a2d3e;
+      --accent:     #6c63ff;
+      --accent-dim: #3d3870;
+      --text-main:  #e8e9f0;
+      --text-muted: #6b6f88;
+      --text-label: #9095b0;
+      --green:      #4ade80;
+      --red:        #f87171;
+      --radius:     8px;
+      --font-mono:  "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+      --font-ui:    "Inter", "Segoe UI", system-ui, sans-serif;
+    }
+
+    /* ── Reset ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Root ────────────────────────────────────────────────── */
+    body {
+      width: 420px;
+      min-height: 520px;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-mark {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Main body ───────────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 14px 16px;
+    }
+
+    /* ── Section labels ──────────────────────────────────────── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label span {
+      width: 16px;
+      height: 1px;
+      background: var(--border);
+      display: inline-block;
+    }
+
+    /* ── Textareas ───────────────────────────────────────────── */
+    textarea {
+      width: 100%;
+      height: 140px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 10px 12px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+      caret-color: var(--accent);
+    }
+
+    textarea::placeholder {
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-dim);
+    }
+
+    #output {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      cursor: default;
+      user-select: text;
+      position: relative;
+    }
+
+    #output.has-content {
+      border-color: var(--accent-dim);
+    }
+
+    /* ── Divider / action row ────────────────────────────────── */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .fix-btn {
+      flex: 1;
+      height: 36px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease;
+      letter-spacing: 0.2px;
+    }
+
+    .fix-btn:hover  { background: #7c74ff; }
+    .fix-btn:active { transform: scale(0.98); }
+
+    .clear-btn {
+      height: 36px;
+      width: 36px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, color 0.15s;
+      font-size: 14px;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ── Output footer row ───────────────────────────────────── */
+    .output-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+
+    .status {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status.ok   { color: var(--green); }
+    .status.idle { color: var(--text-muted); }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .copy-btn {
+      font-size: 11px;
+      font-family: var(--font-ui);
+      font-weight: 500;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent-dim);
+      border-radius: 4px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      display: none;
+    }
+
+    .copy-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .copy-btn:hover   { background: var(--accent-dim); color: #fff; }
+
+    /* ── Rules hint ──────────────────────────────────────────── */
+    .rules-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .rule-chip {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark">Tx</div>
+      <span class="logo-name">TextFix</span>
+    </div>
+    <span class="badge">v1.0</span>
+  </header>
+
+  <main>
+    <!-- Input -->
+    <div class="section-label"><span></span> Input <span></span></div>
+    <textarea
+      id="input"
+      placeholder="Paste your text here — corrections apply automatically."
+      spellcheck="false"
+    ></textarea>
+
+    <!-- Action row -->
+    <div class="action-row">
+      <button class="fix-btn" id="fixBtn">
+        ⚡ Fix Text
+      </button>
+      <button class="clear-btn" id="clearBtn" title="Clear all">✕</button>
+    </div>
+
+    <!-- Output -->
+    <div class="section-label"><span></span> Output <span></span></div>
+    <textarea
+      id="output"
+      placeholder="Corrected text will appear here…"
+      readonly
+      spellcheck="false"
+    ></textarea>
+
+    <div class="output-footer">
+      <div class="status idle" id="status">
+        <div class="status-dot"></div>
+        <span id="statusText">Ready</span>
+      </div>
+      <button class="copy-btn" id="copyBtn">⧉ Copy</button>
+    </div>
+  </main>
+
+  <div class="rules-strip">
+    <span class="rule-chip">sentence caps</span>
+    <span class="rule-chip">space after .</span>
+    <span class="rule-chip">space after ,</span>
+    <span class="rule-chip">lowercase after ,</span>
+    <span class="rule-chip">proper noun aware</span>
+  </div>
+
+  <script src="corrector.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
